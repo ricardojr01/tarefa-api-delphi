@@ -1,20 +1,17 @@
-unit TarefaDAO;
+﻿unit TarefaDAO;
 
 interface
 
 uses
-  Interfaces, Tarefa, System.Generics.Collections, Data.DB, Data.Win.ADODB, System.SysUtils, System.Variants;
+  Interfaces, Tarefa, DAO, System.Generics.Collections, Data.DB, Data.Win.ADODB, System.SysUtils, System.Variants;
 
 type
   { DAO de Tarefa otimizado para SQL Server usando ADO com Parâmetros }
-  TTarefaDAO = class(TInterfacedObject, ITarefaDAO)
+  TTarefaDAO = class(TDAO, ITarefaDAO)
   private
     FDBConnection: IDBConnection;
-    function CriarQuery: TADOQuery;
     function PreencherEntidade(AQuery: TADOQuery): TTarefa;
   public
-    constructor Create(ADBConnection: IDBConnection);
-
     // CRUD
     function ListarTodas: TObjectList<TTarefa>;
     function ObterPorId(AId: Integer): TTarefa;
@@ -31,18 +28,6 @@ type
 implementation
 
 { TTarefaDAO }
-
-constructor TTarefaDAO.Create(ADBConnection: IDBConnection);
-begin
-  inherited Create;
-  FDBConnection := ADBConnection;
-end;
-
-function TTarefaDAO.CriarQuery: TADOQuery;
-begin
-  Result := TADOQuery.Create(nil);
-  Result.Connection := TADOConnection(FDBConnection.GetConnection);
-end;
 
 function TTarefaDAO.PreencherEntidade(AQuery: TADOQuery): TTarefa;
 begin

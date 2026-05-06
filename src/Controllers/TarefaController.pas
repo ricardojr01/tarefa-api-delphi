@@ -1,9 +1,9 @@
-﻿unit TarefaController;
+unit TarefaController;
 
 interface
 
 uses
-  Horse, System.JSON, System.SysUtils, Tarefa, Factory, Interfaces;
+  Horse, System.JSON, System.SysUtils, Tarefa, Factory, Interfaces, Controller;
 
 type
   TTarefaController = class
@@ -18,7 +18,8 @@ type
 
 implementation
 
-uses System.Generics.Collections;
+uses
+  System.Generics.Collections;
 
 class procedure TTarefaController.RegisterRoutes;
 begin
@@ -30,113 +31,121 @@ begin
 end;
 
 class procedure TTarefaController.GetTarefas(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LLista: TObjectList<TTarefa>;
-  LJSONArray: TJSONArray;
-  LTarefa: TTarefa;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LLista := LDAO.ListarTodas;
-  try
-    LJSONArray := TJSONArray.Create;
-    for LTarefa in LLista do
-      LJSONArray.AddElement(LTarefa.ToJSONObject);
-
-    Res.Send<TJSONArray>(LJSONArray);
-  finally
-    LLista.Free;
-  end;
+  TController.SendJSONArray(Res,
+    procedure(AJSONArray: TJSONArray)
+    var
+      LDAO: ITarefaDAO;
+      LLista: TObjectList<TTarefa>;
+      LTarefa: TTarefa;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      LLista := LDAO.ListarTodas;
+      try
+        for LTarefa in LLista do
+          AJSONArray.AddElement(LTarefa.ToJSONObject);
+      finally
+        LLista.Free;
+      end;
+    end
+  );
 end;
 
 class procedure TTarefaController.GetTarefaById(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LTarefa: TTarefa;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LTarefa := LDAO.ObterPorId(Req.Params['id'].ToInteger);
-  if Assigned(LTarefa) then
-  begin
-    try
-      Res.Send<TJSONObject>(LTarefa.ToJSONObject);
-    finally
-      LTarefa.Free;
-    end;
-  end
-  else
-    Res.Status(THTTPStatus.NotFound).Send('Tarefa não encontrada.');
+  TController.Execute(Res,
+    procedure
+    var
+      LDAO: ITarefaDAO;
+      LTarefa: TTarefa;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      LTarefa := LDAO.ObterPorId(Req.Params['id'].ToInteger);
+      if Assigned(LTarefa) then
+      begin
+        try
+          Res.Send<TJSONObject>(LTarefa.ToJSONObject);
+        finally
+          LTarefa.Free;
+        end;
+      end
+      else
+        raise EControllerException.Create(THTTPStatus.NotFound, 'Tarefa não encontrada.');
+    end
+  );
 end;
 
 class procedure TTarefaController.PostTarefa(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LTarefa: TTarefa;
-  LJSONObj: TJSONObject;
 begin
-  // Como estamos sem Jhonson, faremos o Parse Manual da String Body
-  LJSONObj := TJSONObject.ParseJSONValue(Req.Body) as TJSONObject;
-  if not Assigned(LJSONObj) then
-  begin
-    Res.Status(THTTPStatus.BadRequest).Send('JSON inválido no corpo da requisição.');
-    Exit;
-  end;
+  TController.Execute(Res,
+    procedure
+    var
+      LDAO: ITarefaDAO;
+      LTarefa: TTarefa;
+      LJSONObj: TJSONObject;
+    begin
+      // Como estamos sem Jhonson, faremos o Parse Manual da String Body
+      LJSONObj := TJSONObject.ParseJSONValue(Req.Body) as TJSONObject;
+      if not Assigned(LJSONObj) then
+        raise EControllerException.Create(THTTPStatus.BadRequest, 'JSON inválido no corpo da requisição.');
 
-  LTarefa := TTarefa.Create;
-  try
-    try
-      LTarefa.FromJSONObject(LJSONObj);
-      LDAO := TDAOFactory.CreateTarefaDAO;
-      LDAO.Inserir(LTarefa);
-      Res.Status(THTTPStatus.Created).Send('Tarefa criada com sucesso.');
-    except
-      on E: Exception do
-        Res.Status(THTTPStatus.InternalServerError).Send('Erro ao salvar tarefa: ' + E.Message);
-    end;
-  finally
-    LTarefa.Free;
-    LJSONObj.Free;
-  end;
+      LTarefa := TTarefa.Create;
+      try
+        LTarefa.FromJSONObject(LJSONObj);
+        LDAO := TDAOFactory.CreateTarefaDAO;
+        LDAO.Inserir(LTarefa);
+        Res.Status(THTTPStatus.Created).Send('Tarefa criada com sucesso.');
+      finally
+        LTarefa.Free;
+        LJSONObj.Free;
+      end;
+    end
+  );
 end;
 
 class procedure TTarefaController.PutTarefaStatus(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LStatus: TTarefaStatus;
-  LJSONObj: TJSONObject;
-  LStatusVal: TJSONValue;
 begin
-  LJSONObj := TJSONObject.ParseJSONValue(Req.Body) as TJSONObject;
-  if not Assigned(LJSONObj) then
-  begin
-    Res.Status(THTTPStatus.BadRequest).Send('JSON inválido.');
-    Exit;
-  end;
+  TController.Execute(Res,
+    procedure
+    var
+      LDAO: ITarefaDAO;
+      LStatus: TTarefaStatus;
+      LJSONObj: TJSONObject;
+      LStatusVal: TJSONValue;
+    begin
+      LJSONObj := TJSONObject.ParseJSONValue(Req.Body) as TJSONObject;
+      if not Assigned(LJSONObj) then
+        raise EControllerException.Create(THTTPStatus.BadRequest, 'JSON inválido.');
 
-  try
-    if LJSONObj.TryGetValue('status', LStatusVal) then
-    begin
-      LStatus := TTarefaStatus(LStatusVal.AsType<Integer>);
-      LDAO := TDAOFactory.CreateTarefaDAO;
-      LDAO.AtualizarStatus(Req.Params['id'].ToInteger, LStatus);
-      Res.Status(THTTPStatus.NoContent);
+      try
+        if LJSONObj.TryGetValue('status', LStatusVal) then
+        begin
+          LStatus := TTarefaStatus(LStatusVal.AsType<Integer>);
+          LDAO := TDAOFactory.CreateTarefaDAO;
+          LDAO.AtualizarStatus(Req.Params['id'].ToInteger, LStatus);
+          Res.Status(THTTPStatus.NoContent);
+        end
+        else
+          raise EControllerException.Create(THTTPStatus.BadRequest, 'Campo "status" é obrigatório.');
+      finally
+        LJSONObj.Free;
+      end;
     end
-    else
-    begin
-      Res.Status(THTTPStatus.BadRequest).Send('Campo "status" é obrigatório.');
-    end;
-  finally
-    LJSONObj.Free;
-  end;
+  );
 end;
 
 class procedure TTarefaController.DeleteTarefa(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LDAO.Excluir(Req.Params['id'].ToInteger);
-  Res.Status(THTTPStatus.NoContent);
+  TController.Execute(Res,
+    procedure
+    var
+      LDAO: ITarefaDAO;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      LDAO.Excluir(Req.Params['id'].ToInteger);
+      Res.Status(THTTPStatus.NoContent);
+    end
+  );
 end;
 
 end.
