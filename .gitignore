@@ -1,0 +1,58 @@
+# ==========================================
+# Delphi / RAD Studio
+# ==========================================
+
+# Arquivos de Cache do IDE
+*.identcache
+*.local
+*.stat
+*.tvsconfig
+
+# Arquivos Compilados (Units e Binários)
+*.dcu
+*.exe
+*.dll
+*.bpl
+*.bpi
+*.dcp
+*.so
+*.apk
+*.drc
+*.map
+*.dres
+*.rsm
+*.tds
+
+# Pastas de Backup / Recovery do IDE
+__history/
+__recovery/
+
+# Pastas de Build / Output
+Win32/
+Win64/
+Android/
+iOSDevice32/
+iOSDevice64/
+iOSSimulator/
+OSX32/
+OSX64/
+OSXARM64/
+Linux64/
+
+# ==========================================
+# Boss (Gerenciador de Dependências)
+# ==========================================
+
+# A pasta modules não deve ser versionada. 
+# As dependências são restauradas através do boss.json rodando "boss install"
+modules/
+
+# (Opcional) Ignorar lock file se preferir sempre baixar a última versão compatível
+# boss-lock.json
+
+# ==========================================
+# Arquivos do Sistema Operacional
+# ==========================================
+Thumbs.db
+ehthumbs.db
+.DS_Store
