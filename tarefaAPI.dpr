@@ -17,7 +17,8 @@ uses
   DBConnection in 'src\infra\DBConnection.pas',
   Tarefa in 'src\model\entities\Tarefa.pas',
   TarefaDAO in 'src\model\dao\TarefaDAO.pas',
-  Factory in 'src\model\factories\Factory.pas';
+  Factory in 'src\model\factories\Factory.pas',
+  DAO in 'src\model\dao\DAO.pas';
 
 procedure OnListen;
 begin

@@ -105,6 +105,7 @@
         <DCCReference Include="src\model\entities\Tarefa.pas"/>
         <DCCReference Include="src\model\dao\TarefaDAO.pas"/>
         <DCCReference Include="src\model\factories\Factory.pas"/>
+        <DCCReference Include="src\model\dao\DAO.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

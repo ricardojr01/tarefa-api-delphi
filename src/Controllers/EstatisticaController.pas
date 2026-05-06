@@ -3,7 +3,7 @@ unit EstatisticaController;
 interface
 
 uses
-  Horse, System.JSON, Factory, Interfaces;
+  Horse, System.JSON, Factory, Interfaces, Controller;
 
 type
   TEstatisticaController = class
@@ -24,51 +24,42 @@ begin
 end;
 
 class procedure TEstatisticaController.GetTotalTarefas(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LJSON: TJSONObject;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LJSON := TJSONObject.Create;
-  try
-    LJSON.AddPair('total', TJSONNumber.Create(LDAO.ObterTotalTarefas));
-    Res.Send<TJSONObject>(LJSON);
-  except
-    LJSON.Free;
-    raise;
-  end;
+  TController.SendJSONObject(Res,
+    procedure(AJSONObject: TJSONObject)
+    var
+      LDAO: ITarefaDAO;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      AJSONObject.AddPair('total', TJSONNumber.Create(LDAO.ObterTotalTarefas));
+    end
+  );
 end;
 
 class procedure TEstatisticaController.GetMediaPrioridade(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LJSON: TJSONObject;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LJSON := TJSONObject.Create;
-  try
-    LJSON.AddPair('media_prioridade', TJSONNumber.Create(LDAO.ObterMediaPrioridadePendentes));
-    Res.Send<TJSONObject>(LJSON);
-  except
-    LJSON.Free;
-    raise;
-  end;
+  TController.SendJSONObject(Res,
+    procedure(AJSONObject: TJSONObject)
+    var
+      LDAO: ITarefaDAO;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      AJSONObject.AddPair('media_prioridade', TJSONNumber.Create(LDAO.ObterMediaPrioridadePendentes));
+    end
+  );
 end;
 
 class procedure TEstatisticaController.GetConcluidasUltimos7Dias(Req: THorseRequest; Res: THorseResponse; Next: TProc);
-var
-  LDAO: ITarefaDAO;
-  LJSON: TJSONObject;
 begin
-  LDAO := TDAOFactory.CreateTarefaDAO;
-  LJSON := TJSONObject.Create;
-  try
-    LJSON.AddPair('concluidas_7dias', TJSONNumber.Create(LDAO.ObterTotalConcluidasUltimos7Dias));
-    Res.Send<TJSONObject>(LJSON);
-  except
-    LJSON.Free;
-    raise;
-  end;
+  TController.SendJSONObject(Res,
+    procedure(AJSONObject: TJSONObject)
+    var
+      LDAO: ITarefaDAO;
+    begin
+      LDAO := TDAOFactory.CreateTarefaDAO;
+      AJSONObject.AddPair('concluidas_7dias', TJSONNumber.Create(LDAO.ObterTotalConcluidasUltimos7Dias));
+    end
+  );
 end;
 
 end.

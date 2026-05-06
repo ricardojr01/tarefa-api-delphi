@@ -3,7 +3,7 @@
 interface
 
 uses
-  System.Generics.Collections, Data.DB, Tarefa;
+  System.Generics.Collections, Data.DB, Tarefa, Data.Win.ADODB;
 
 type
   { Contrato para a conexão com o banco de dados }
@@ -16,7 +16,12 @@ type
   end;
 
   { Contrato para o Data Access Object de Tarefa }
-  ITarefaDAO = interface
+  IDAO = interface
+  ['{9C2BD0EE-240D-405A-A550-F63CB4D6D243}']
+    function CriarQuery: TADOQuery;
+  end;
+
+  ITarefaDAO = interface(IDAO)
     ['{1F64E3E3-13E5-46AB-9B7C-54D0907C2E4C}']
     
     // CRUD
