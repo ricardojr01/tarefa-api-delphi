@@ -18,7 +18,8 @@ uses
   Tarefa in 'src\model\entities\Tarefa.pas',
   TarefaDAO in 'src\model\dao\TarefaDAO.pas',
   Factory in 'src\model\factories\Factory.pas',
-  DAO in 'src\model\dao\DAO.pas';
+  DAO in 'src\model\dao\DAO.pas',
+  Controller in 'src\Controllers\Controller.pas';
 
 procedure OnListen;
 begin
